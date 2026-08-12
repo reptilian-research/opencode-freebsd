@@ -1,0 +1,538 @@
+diff --git a/bun.lock b/bun.lock
+index 1c67ac3..f1c217f 100644
+--- a/bun.lock
++++ b/bun.lock
+@@ -15,6 +15,7 @@
+       "dependencies": {
+         "bun-ffi-structs": "0.2.4",
+         "diff": "9.0.0",
++        "koffi": "2.15.6",
+         "marked": "17.0.1",
+         "string-width": "7.2.0",
+         "strip-ansi": "7.1.2",
+@@ -30,6 +31,7 @@
+       "optionalDependencies": {
+         "@opentui/core-darwin-arm64": "0.4.5",
+         "@opentui/core-darwin-x64": "0.4.5",
++        "@opentui/core-freebsd-x64": "0.4.5",
+         "@opentui/core-linux-arm64": "0.4.5",
+         "@opentui/core-linux-arm64-musl": "0.4.5",
+         "@opentui/core-linux-x64": "0.4.5",
+@@ -489,6 +491,22 @@
+ 
+     "@opentui/core": ["@opentui/core@workspace:packages/core"],
+ 
++    "@opentui/core-darwin-arm64": ["@opentui/core-darwin-arm64@0.4.5", "", { "os": "darwin", "cpu": "arm64" }, "sha512-8KUG0oRidnR+oW1RSZJ72/PhZLl+qRRMk5U/mieF4c0SJ5V3tYACpBZAKzQfHNd1f7QzD8FHZct1lPpQgtmkWg=="],
++
++    "@opentui/core-darwin-x64": ["@opentui/core-darwin-x64@0.4.5", "", { "os": "darwin", "cpu": "x64" }, "sha512-R2bocsg55gwjOqCp/MWFgFYzRmsduKegB6nzgFAPCvAD/L5Jf30xpWJWFlSg3x8vxe1L9WJ84dfqa4M7mZZ3wA=="],
++
++    "@opentui/core-linux-arm64": ["@opentui/core-linux-arm64@0.4.5", "", { "os": "linux", "cpu": "arm64" }, "sha512-R4MZ25a4CzOAGVjW9aj1hUfzQGVfCJwrwBDbNs2SXaIvzcZqkxCVtU4FoQ5LsaD0j/BdNQVg2CIfFkFsm1fDuQ=="],
++
++    "@opentui/core-linux-arm64-musl": ["@opentui/core-linux-arm64-musl@0.4.5", "", { "os": "linux", "cpu": "arm64" }, "sha512-ieqdyKI6EIYPalYAETB2wsdP83hr5Ifi+dFnBFUmdEEFHsoKwBmn2S7bsTOYlX7Bg03F4/YPIg+IvRpeC+cUJw=="],
++
++    "@opentui/core-linux-x64": ["@opentui/core-linux-x64@0.4.5", "", { "os": "linux", "cpu": "x64" }, "sha512-SNyuQoxMKI1vuJhgxSSW96adWM6LqFl2SoS3GM4tGeneGOanVVG2Y06PvlytXvF4cKik97t0rqkVMRetmOs93w=="],
++
++    "@opentui/core-linux-x64-musl": ["@opentui/core-linux-x64-musl@0.4.5", "", { "os": "linux", "cpu": "x64" }, "sha512-mKVKcIcPiSVVZZsdPSBoWwoa2/TCeQAaMDeHF7PFw2kt5bTXZPP7xxWfRQLCNIcA1eaGl59UuwUWHDR2Ve548Q=="],
++
++    "@opentui/core-win32-arm64": ["@opentui/core-win32-arm64@0.4.5", "", { "os": "win32", "cpu": "arm64" }, "sha512-GHTTsqeR45q2Iek9Rb7ty+x/hAKn2jZ1ujlCgPR8LBKyF7h0E1dNFryoZ7ehMc3kJndP1sKn836IemKFqxuDdQ=="],
++
++    "@opentui/core-win32-x64": ["@opentui/core-win32-x64@0.4.5", "", { "os": "win32", "cpu": "x64" }, "sha512-Y8T/yXCDGagRGiQrtmuB6AhRcPucKFs/Dre3v8kJwNYqDccI4FzUPKclZ7djfmRZNjl7JUqPhZZP/PwDpQocMg=="],
++
+     "@opentui/examples": ["@opentui/examples@workspace:packages/examples"],
+ 
+     "@opentui/keymap": ["@opentui/keymap@workspace:packages/keymap"],
+@@ -1001,6 +1019,8 @@
+ 
+     "jsonc-parser": ["jsonc-parser@3.3.1", "", {}, "sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ=="],
+ 
++    "koffi": ["koffi@2.15.6", "", {}, "sha512-WQBpM5uo74UQ17UpsFN+PUOrQQg4/nYdey4SGVluQun2drYYfePziLLWdSmFb4wSdWlJC1aimXQnjhPCheRKuw=="],
++
+     "locate-path": ["locate-path@3.0.0", "", { "dependencies": { "p-locate": "^3.0.0", "path-exists": "^3.0.0" } }, "sha512-7AO748wWnIhNqAuaty2ZWHkQHRSNfPVIsPIfwEOWO22AmaoVrWavlOcMR5nzTLNYvp36X220/maaRsrec1G65A=="],
+ 
+     "longest-streak": ["longest-streak@3.1.0", "", {}, "sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g=="],
+diff --git a/packages/core/package.json b/packages/core/package.json
+index 1a560d7..45de381 100644
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -53,7 +53,8 @@
+     "diff": "9.0.0",
+     "marked": "17.0.1",
+     "string-width": "7.2.0",
+-    "strip-ansi": "7.1.2"
++    "strip-ansi": "7.1.2",
++    "koffi": "2.15.6"
+   },
+   "peerDependencies": {
+     "web-tree-sitter": "0.25.10"
+@@ -66,7 +67,8 @@
+     "@opentui/core-win32-x64": "0.4.5",
+     "@opentui/core-win32-arm64": "0.4.5",
+     "@opentui/core-linux-x64-musl": "0.4.5",
+-    "@opentui/core-linux-arm64-musl": "0.4.5"
++    "@opentui/core-linux-arm64-musl": "0.4.5",
++    "@opentui/core-freebsd-x64": "0.4.5"
+   },
+   "exports": {
+     ".": {
+diff --git a/packages/core/scripts/build.ts b/packages/core/scripts/build.ts
+index 089013b..0c34a8f 100644
+--- a/packages/core/scripts/build.ts
++++ b/packages/core/scripts/build.ts
+@@ -63,6 +63,7 @@ const variants: Variant[] = [
+   { platform: "linux", arch: "arm64" },
+   { platform: "linux", arch: "x64", abi: "musl" },
+   { platform: "linux", arch: "arm64", abi: "musl" },
++  { platform: "freebsd", arch: "x64" },
+   { platform: "win32", arch: "x64" },
+   { platform: "win32", arch: "arm64" },
+ ]
+@@ -306,6 +307,7 @@ if (buildLib) {
+   const externalDeps: string[] = [
+     ...Object.keys(packageJson.optionalDependencies || {}),
+     ...Object.keys(packageJson.peerDependencies || {}),
++    "koffi",
+   ]
+ 
+   // Build main entry point
+diff --git a/packages/core/src/node-asset-target.ts b/packages/core/src/node-asset-target.ts
+index 4697e21..f27c966 100644
+--- a/packages/core/src/node-asset-target.ts
++++ b/packages/core/src/node-asset-target.ts
+@@ -1,5 +1,5 @@
+ export type NodeAssetTarget = {
+-  readonly platform: "darwin" | "linux" | "win32"
++  readonly platform: "darwin" | "freebsd" | "linux" | "win32"
+   readonly arch: "arm64" | "x64"
+   readonly libc?: "glibc" | "musl"
+ }
+@@ -12,6 +12,7 @@ export interface NativeAssetDescriptor {
+ 
+ const NATIVE_FILE_NAMES = {
+   darwin: "libopentui.dylib",
++  freebsd: "libopentui.so",
+   linux: "libopentui.so",
+   win32: "opentui.dll",
+ } as const
+diff --git a/packages/core/src/platform/ffi.ts b/packages/core/src/platform/ffi.ts
+index 7636509..7753a18 100644
+--- a/packages/core/src/platform/ffi.ts
++++ b/packages/core/src/platform/ffi.ts
+@@ -1,5 +1,9 @@
+ import { createRequire } from "node:module"
+ import { fileURLToPath } from "node:url"
++import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
++import { tmpdir } from "node:os"
++import { basename, join } from "node:path"
++import * as koffi from "koffi"
+ 
+ declare const pointerBrand: unique symbol
+ 
+@@ -146,6 +150,26 @@ interface NodeFfiBackend {
+   toArrayBuffer(pointer: bigint, length: number, copy?: boolean): ArrayBuffer
+ }
+ 
++interface KoffiLibrary {
++  func(name: string, result: string, parameters: readonly unknown[]): (...args: any[]) => any
++  unload(): void
++}
++
++interface KoffiBackend {
++  address(value: unknown): bigint
++  load(path: string): KoffiLibrary
++  pointer(type: unknown): unknown
++  proto(name: string, result: string, parameters: readonly unknown[]): unknown
++  register(callback: (...args: any[]) => any, type: unknown): unknown
++  unregister(pointer: unknown): void
++  view(pointer: unknown, length: number): ArrayBuffer
++}
++
++interface KoffiMemoryBackend {
++  ptr(value: PointerSource): Pointer
++  toArrayBuffer(pointer: BunPointer, offset: number | undefined, length: number): ArrayBuffer
++}
++
+ export const FFI_UNAVAILABLE = "OpenTUI native FFI is not available for this runtime yet"
+ export const BUN_DLOPEN_NULL = "Bun FFI backend does not support dlopen(null)"
+ export const LIBRARY_CLOSED = "Cannot create FFI callback after library.close() has been called"
+@@ -158,6 +182,9 @@ export const NODE_PTR_VALUE =
+   "node:ffi ptr() only supports ArrayBuffer and ArrayBufferView values backed by ArrayBuffer"
+ export const NODE_STRING_RETURN = "Node FFI backend does not normalize string return values (yet)"
+ export const NODE_USIZE_UNSUPPORTED = "Node FFI backend does not support usize yet"
++export const KOFFI_CALLBACK_THREADSAFE = "Koffi FFI callbacks do not support threadsafe callbacks"
++export const KOFFI_NAPI_UNSUPPORTED = "Koffi FFI backend does not support Bun N-API FFI types"
++export const KOFFI_POINTER_OVERRIDE = "Koffi FFI backend does not support FFIFunction.ptr overrides"
+ export const POINTER_NEGATIVE = "Pointer must be non-negative"
+ export const POINTER_OFFSET_NEGATIVE = "Pointer offset must be non-negative"
+ export const POINTER_OFFSET_UNSAFE = "Pointer offset must be a safe integer"
+@@ -207,6 +234,10 @@ function loadBackend(): FfiBackend {
+   // Keep the Bun module import behind the runtime check so Node does not
+   // resolve bun:ffi during import.
+   if (isBun) {
++    if (process.platform === "freebsd") {
++      return createKoffiBackend(koffi as unknown as KoffiBackend)
++    }
++
+     return createBunBackend(requireModule("bun:ffi") as BunFfiBackend)
+   }
+ 
+@@ -442,6 +473,107 @@ export function createNodeBackend(nodeFfi: NodeFfiBackend): FfiBackend {
+   }
+ }
+ 
++// Create a Koffi backend for runtimes where bun:ffi cannot dlopen native
++// libraries. Bun's FreeBSD builds currently ship with TinyCC disabled, but
++// Koffi's static trampolines work there through Bun's Node-API support.
++function resolveKoffiLoadPath(path: string | URL): string {
++  const resolved = path instanceof URL ? fileURLToPath(path) : path
++  if (!resolved.startsWith("/$bunfs/")) {
++    return resolved
++  }
++  const dir = mkdtempSync(join(tmpdir(), "opentui-lib-"))
++  const dest = join(dir, basename(resolved))
++  writeFileSync(dest, readFileSync(resolved))
++  return dest
++}
++
++export function createKoffiBackend(
++  koffi: KoffiBackend,
++  memory: KoffiMemoryBackend | undefined = isBun ? (requireModule("bun:ffi") as BunFfiBackend) : undefined,
++): FfiBackend {
++  return {
++    dlopen(path, symbols) {
++      const library = koffi.load(resolveKoffiLoadPath(path))
++      const callbacks = new Set<FFICallbackInstance>()
++      let closed = false
++
++      const loadedSymbols = Object.fromEntries(
++        Object.entries(symbols).map(([name, definition]) => [
++          name,
++          createKoffiSymbol(koffi, library, name, definition),
++        ]),
++      ) as { [K in keyof typeof symbols]: (...args: any[]) => any }
++
++      return {
++        symbols: loadedSymbols,
++        createCallback(callback, definition) {
++          if (closed) {
++            throw new Error(LIBRARY_CLOSED)
++          }
++
++          if (definition.threadsafe) {
++            throw new Error(KOFFI_CALLBACK_THREADSAFE)
++          }
++
++          if (definition.ptr != null) {
++            throw new Error(KOFFI_POINTER_OVERRIDE)
++          }
++
++          const callbackType = koffi.proto(
++            `OpenTUICallback${nextKoffiCallbackId()}`,
++            toKoffiFFIType(definition.returns ?? FFIType.void, "result"),
++            (definition.args ?? []).map((type) => toKoffiFFIType(type, "parameter")),
++          )
++          const callbackPointer = koffi.register(
++            (...args: any[]) =>
++              normalizeKoffiCallbackReturn(
++                callback(...normalizeKoffiCallbackArguments(koffi, definition.args ?? [], args)),
++                definition.returns ?? FFIType.void,
++              ),
++            koffi.pointer(callbackType),
++          )
++
++          const raw: FFICallbackInstance = {
++            ptr: callbackPointer as Pointer,
++            threadsafe: false,
++            close() {
++              koffi.unregister(callbackPointer)
++            },
++          }
++
++          return createManagedCallback(raw, callbacks)
++        },
++        close() {
++          if (closed) {
++            return
++          }
++
++          closed = true
++
++          try {
++            library.unload()
++          } finally {
++            for (const callback of [...callbacks]) {
++              callback.close()
++            }
++          }
++        },
++      }
++    },
++    ptr(value) {
++      return memory?.ptr(value) ?? normalizeKoffiPointer(koffi.address(value))
++    },
++    suffix: nativeLibrarySuffix(),
++    toArrayBuffer(pointer, offset, length) {
++      if (memory) {
++        return memory.toArrayBuffer(toBunPointer(pointer), offset, length)
++      }
++
++      return koffi.view(toBigIntPointer(pointer) + BigInt(offset ?? 0), length)
++    },
++  }
++}
++
+ function toNodeLibraryPath(path: string | URL | null): string | null {
+   return path instanceof URL ? fileURLToPath(path) : path
+ }
+@@ -662,3 +794,192 @@ export const dlopen = backend.dlopen
+ export const ptr = backend.ptr
+ export const suffix = backend.suffix
+ export const toArrayBuffer = backend.toArrayBuffer
++
++// Two copies of this module can be evaluated in the same process (for example
++// when a consumer imports both @opentui/core and @opentui/solid). Each copy
++// shares the same bundled Koffi instance, whose native proto registry rejects
++// duplicate type names, so the callback counter must be shared across copies.
++function nextKoffiCallbackId(): number {
++  const state = globalThis as { __opentuiKoffiCallbackCounter?: number }
++  state.__opentuiKoffiCallbackCounter ??= 0
++  return state.__opentuiKoffiCallbackCounter++
++}
++
++function createKoffiSymbol(
++  koffi: KoffiBackend,
++  library: KoffiLibrary,
++  name: string,
++  definition: FFIFunction,
++): (...args: any[]) => any {
++  if (definition.ptr != null) {
++    throw new Error(KOFFI_POINTER_OVERRIDE)
++  }
++
++  const parameterTypes = definition.args ?? []
++  const symbol = library.func(
++    name,
++    toKoffiFFIType(definition.returns ?? FFIType.void, "result"),
++    parameterTypes.map((type) => toKoffiFFIType(type, "parameter")),
++  )
++
++  return (...args: any[]) =>
++    normalizeKoffiReturn(
++      koffi,
++      symbol(...normalizeKoffiCallArguments(parameterTypes, args)),
++      definition.returns ?? FFIType.void,
++    )
++}
++
++function normalizeKoffiCallArguments(parameterTypes: readonly FFITypeOrString[], args: readonly unknown[]): unknown[] {
++  return args.map((arg, index) => {
++    const type = parameterTypes[index]
++    if (type === FFIType.bool) {
++      return Boolean(arg)
++    }
++
++    return type != null && isKoffiPointerLike(type) ? toKoffiPointerArgument(arg) : arg
++  })
++}
++
++function normalizeKoffiCallbackReturn(value: unknown, type: FFITypeOrString): unknown {
++  return type === FFIType.bool ? Boolean(value) : value
++}
++
++function normalizeKoffiCallbackArguments(
++  koffi: KoffiBackend,
++  parameterTypes: readonly FFITypeOrString[],
++  args: readonly unknown[],
++): unknown[] {
++  return args.map((arg, index) => {
++    const type = parameterTypes[index]
++    if (
++      type == null ||
++      !isKoffiPointerLike(type) ||
++      arg == null ||
++      typeof arg === "number" ||
++      typeof arg === "bigint"
++    ) {
++      return arg
++    }
++
++    return normalizeKoffiPointer(koffi.address(arg))
++  })
++}
++
++function normalizeKoffiReturn(koffi: KoffiBackend, value: unknown, type: FFITypeOrString): unknown {
++  if (!isKoffiPointerLike(type) || value == null || type === FFIType.cstring) {
++    if (isKoffiBigIntReturn(type) && typeof value === "number") {
++      return BigInt(value)
++    }
++
++    return value
++  }
++
++  if (typeof value === "number" || typeof value === "bigint") {
++    return normalizeKoffiPointer(value)
++  }
++
++  return normalizeKoffiPointer(koffi.address(value))
++}
++
++function isKoffiBigIntReturn(type: FFITypeOrString): boolean {
++  return type === FFIType.int64_t || type === FFIType.i64 || type === FFIType.uint64_t || type === FFIType.u64
++}
++
++function normalizeKoffiPointer(pointer: number | bigint): Pointer {
++  const bigintPointer = typeof pointer === "bigint" ? pointer : toSafeBigIntPointer(pointer)
++  return (isBun ? toSafeNumberPointer(bigintPointer) : bigintPointer) as Pointer
++}
++
++function toKoffiPointerArgument(value: unknown): unknown {
++  if (value == null || (typeof value !== "number" && typeof value !== "bigint")) {
++    return value
++  }
++
++  return toBigIntPointer(value as Pointer)
++}
++
++function isKoffiPointerLike(type: FFITypeOrString): boolean {
++  return (
++    type === FFIType.ptr ||
++    type === FFIType.pointer ||
++    type === FFIType.function ||
++    type === FFIType.callback ||
++    type === FFIType.buffer ||
++    type === FFIType.cstring
++  )
++}
++
++function toKoffiFFIType(type: FFITypeOrString, _position: "parameter" | "result"): string {
++  switch (type) {
++    case FFIType.char:
++      return "char"
++    case FFIType.int8_t:
++    case FFIType.i8:
++      return "int8_t"
++    case FFIType.uint8_t:
++    case FFIType.u8:
++      return "uint8_t"
++    case FFIType.int16_t:
++    case FFIType.i16:
++      return "int16_t"
++    case FFIType.uint16_t:
++    case FFIType.u16:
++      return "uint16_t"
++    case FFIType.int32_t:
++    case FFIType.i32:
++      return "int32_t"
++    case FFIType.int:
++      return "int"
++    case FFIType.uint32_t:
++    case FFIType.u32:
++      return "uint32_t"
++    case FFIType.int64_t:
++    case FFIType.i64:
++      return "int64_t"
++    case FFIType.uint64_t:
++    case FFIType.u64:
++      return "uint64_t"
++    case FFIType.double:
++    case FFIType.f64:
++      return "double"
++    case FFIType.float:
++    case FFIType.f32:
++      return "float"
++    case FFIType.bool:
++      return "bool"
++    case FFIType.ptr:
++    case FFIType.pointer:
++    case FFIType.function:
++    case FFIType.callback:
++      return "void *"
++    case FFIType.void:
++      return "void"
++    case FFIType.cstring:
++      return "str"
++    case FFIType.usize:
++      return "size_t"
++    case FFIType.napi_env:
++    case FFIType.napi_value:
++      throw new Error(KOFFI_NAPI_UNSUPPORTED)
++    case FFIType.buffer:
++      return "void *"
++    default:
++      return unsupportedKoffiFFIType(type)
++  }
++}
++
++function unsupportedKoffiFFIType(type: never): never {
++  throw new Error(`Unsupported FFIType for Koffi: ${String(type)}`)
++}
++
++function nativeLibrarySuffix(): string {
++  switch (process.platform) {
++    case "darwin":
++      return "dylib"
++    case "win32":
++      return "dll"
++    default:
++      return "so"
++  }
++}
+diff --git a/packages/core/src/platform/runtime-assets.bun.ts b/packages/core/src/platform/runtime-assets.bun.ts
+index 02e4653..145b67e 100644
+--- a/packages/core/src/platform/runtime-assets.bun.ts
++++ b/packages/core/src/platform/runtime-assets.bun.ts
+@@ -77,5 +77,11 @@ export async function resolveNativeLibraryPath(): Promise<string> {
+     }
+   }
+ 
++
++  if (process.platform === "freebsd") {
++    if (process.arch === "x64") {
++      return ((await import("@opentui/core-freebsd-x64" as string)) as NativePackageModule).default
++    }
++  }
+   throw new Error(`OpenTUI is not supported on the current platform: ${asset.packageName}`)
+ }
+diff --git a/packages/core/src/zig/build.zig b/packages/core/src/zig/build.zig
+index 0c82ba3..fc1b5d0 100644
+--- a/packages/core/src/zig/build.zig
++++ b/packages/core/src/zig/build.zig
+@@ -9,6 +9,7 @@ const SupportedZigVersion = struct {
+ 
+ const SUPPORTED_ZIG_VERSIONS = [_]SupportedZigVersion{
+     .{ .major = 0, .minor = 15, .patch = 2 },
++    .{ .major = 0, .minor = 16, .patch = 0 },
+ };
+ 
+ const SupportedTarget = struct {
+@@ -27,6 +28,7 @@ const SUPPORTED_TARGETS = [_]SupportedTarget{
+     .{ .zig_target = "aarch64-macos", .output_name = "aarch64-macos", .description = "macOS aarch64 (Apple Silicon)" },
+     .{ .zig_target = "x86_64-windows-gnu", .output_name = "x86_64-windows", .description = "Windows x86_64" },
+     .{ .zig_target = "aarch64-windows-gnu", .output_name = "aarch64-windows", .description = "Windows aarch64" },
++    .{ .zig_target = "x86_64-freebsd", .output_name = "x86_64-freebsd", .description = "FreeBSD x86_64" },
+ };
+ 
+ const DEFAULT_MACOS_SDK_PATH = "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk";
+@@ -193,6 +195,9 @@ fn addNativeAudioDependencies(
+             artifact.linkSystemLibrary("dl");
+             artifact.linkSystemLibrary("pthread");
+         },
++        .freebsd => {
++            artifact.linkSystemLibrary("pthread");
++        },
+         else => {},
+     }
+ }
+diff --git a/packages/core/src/zig/miniaudio_shim.c b/packages/core/src/zig/miniaudio_shim.c
+index 031d88a..c1e7e35 100644
+--- a/packages/core/src/zig/miniaudio_shim.c
++++ b/packages/core/src/zig/miniaudio_shim.c
+@@ -18,4 +18,9 @@
+ #define MA_ENABLE_WINMM
+ #endif
+ 
++#if defined(__FreeBSD__)
++#define MA_ENABLE_ONLY_SPECIFIC_BACKENDS
++#define MA_ENABLE_OSS
++#endif
++
+ #include "vendor/miniaudio/miniaudio.h"

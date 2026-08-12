@@ -1,0 +1,83 @@
+diff --git a/bun.lock b/bun.lock
+index 0d08cb8..d032b14 100644
+--- a/bun.lock
++++ b/bun.lock
+@@ -640,6 +640,7 @@
+         "ignore": "7.0.5",
+         "immer": "11.1.4",
+         "jsonc-parser": "3.3.1",
++        "koffi": "2.15.6",
+         "mime-types": "3.0.2",
+         "minimatch": "10.0.3",
+         "npm-package-arg": "13.0.2",
+@@ -4215,6 +4216,8 @@
+ 
+     "klona": ["klona@2.0.6", "", {}, "sha512-dhG34DXATL5hSxJbIexCft8FChFXtmskoZYnoPWjXQuebWYCNkVeV3KkGegCK9CP1oswI/vQibS2GY7Em/sJJA=="],
+ 
++    "koffi": ["koffi@2.15.6", "", {}, "sha512-WQBpM5uo74UQ17UpsFN+PUOrQQg4/nYdey4SGVluQun2drYYfePziLLWdSmFb4wSdWlJC1aimXQnjhPCheRKuw=="],
++
+     "kubernetes-types": ["kubernetes-types@1.30.0", "", {}, "sha512-Dew1okvhM/SQcIa2rcgujNndZwU8VnSapDgdxlYoB84ZlpAD43U6KLAFqYo17ykSFGHNPrg0qry0bP+GJd9v7Q=="],
+ 
+     "lang-map": ["lang-map@0.4.0", "", { "dependencies": { "language-map": "^1.1.0" } }, "sha512-oiSqZIEUnWdFeDNsp4HId4tAxdFbx5iMBOwA3666Fn2L8Khj8NiD9xRvMsGmKXopPVkaDFtSv3CJOmXFUB0Hcg=="],
+diff --git a/packages/opencode/package.json b/packages/opencode/package.json
+index ed11f8c..a818f58 100644
+--- a/packages/opencode/package.json
++++ b/packages/opencode/package.json
+@@ -128,6 +128,7 @@
+     "ignore": "7.0.5",
+     "immer": "11.1.4",
+     "jsonc-parser": "3.3.1",
++    "koffi": "2.15.6",
+     "mime-types": "3.0.2",
+     "minimatch": "10.0.3",
+     "npm-package-arg": "13.0.2",
+diff --git a/packages/opencode/script/build.ts b/packages/opencode/script/build.ts
+index ce45f77..8e6d5d8 100755
+--- a/packages/opencode/script/build.ts
++++ b/packages/opencode/script/build.ts
+@@ -111,6 +111,10 @@ const allTargets: {
+     arch: "x64",
+     avx2: false,
+   },
++  {
++    os: "freebsd",
++    arch: "x64",
++  },
+ ]
+ 
+ const targets = singleFlag
+@@ -196,7 +200,7 @@ for (const item of targets) {
+       OTUI_TREE_SITTER_WORKER_PATH: bunfsRoot + treeSitterWorkerPath,
+       OPENCODE_WORKER_PATH: workerPath,
+       OPENCODE_CHANNEL: `'${Script.channel}'`,
+-      OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "",
++      OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
+       ...(item.os === "linux" ? { "process.env.OPENTUI_LIBC": JSON.stringify(item.abi ?? "glibc") } : {}),
+     },
+   })
+diff --git a/packages/tui/src/clipboard.ts b/packages/tui/src/clipboard.ts
+index 08f86f9..5e1891e 100644
+--- a/packages/tui/src/clipboard.ts
++++ b/packages/tui/src/clipboard.ts
+@@ -59,7 +59,7 @@ export async function read() {
+     if (image.length) return { data: image.toString().trim(), mime: "image/png" }
+   }
+ 
+-  if (platform() === "linux") {
++  if (platform() === "linux" || platform() === "freebsd") {
+     const wayland = await command("wl-paste", ["-t", "image/png"]).catch(() => Buffer.alloc(0))
+     if (wayland.length) return { data: wayland.toString("base64"), mime: "image/png" }
+     const x11 = await command("xclip", ["-selection", "clipboard", "-t", "image/png", "-o"]).catch(() =>
+@@ -79,9 +79,9 @@ export function copyCommand(
+   has: (name: string) => boolean,
+ ): string[] | undefined {
+   if (os === "darwin" && has("osascript")) return ["osascript"]
+-  if (os === "linux" && wayland && has("wl-copy")) return ["wl-copy"]
+-  if (os === "linux" && has("xclip")) return ["xclip", "-selection", "clipboard"]
+-  if (os === "linux" && has("xsel")) return ["xsel", "--clipboard", "--input"]
++  if ((os === "linux" || os === "freebsd") && wayland && has("wl-copy")) return ["wl-copy"]
++  if ((os === "linux" || os === "freebsd") && has("xclip")) return ["xclip", "-selection", "clipboard"]
++  if ((os === "linux" || os === "freebsd") && has("xsel")) return ["xsel", "--clipboard", "--input"]
+   if (os === "win32" && has("powershell.exe")) {
+     return [
+       "powershell.exe",
