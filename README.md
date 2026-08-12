@@ -1,16 +1,5 @@
 # opencode 0.0.0.20260805 for FreeBSD 15.1 (amd64)
 
-## Package details
-
-- Package: `opencode-0.0.0.20260805.pkg`
-- Format: FreeBSD `pkg(8)`
-- Size: 49,629,812 bytes (~49.6 MB)
-- ABI: `FreeBSD:15:amd64`
-- License: MIT
-- Dependencies: none (links only FreeBSD base-system libraries: `libc`, `libc++`, `libcxxrt`, `libm`, `libthr`, `libexecinfo`, `libelf`, `libgcc_s`, `libsys`)
-- Installs: `/usr/local/bin/opencode`
-- Reports as: `0.0.0-dev-202608050033`
-
 ## What this is
 
 A native FreeBSD build of OpenCode, the AI coding agent for the terminal (<https://opencode.ai>).
